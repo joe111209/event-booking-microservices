@@ -1,0 +1,122 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scm-4282
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: scm-4282-jwt-secret
+  namespace: scm-4282
+type: Opaque
+stringData:
+  JWT_SIGNING_KEY: "REPLACE_AT_DEPLOY_TIME_WITH_STRONG_SECRET"
+  JWT_ISSUER: "scm-auth-4282"
+  JWT_AUDIENCE: "scm-api-4282"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capacity-service
+  namespace: scm-4282
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: capacity-service
+  template:
+    metadata:
+      labels:
+        app: capacity-service
+    spec:
+      containers:
+        - name: capacity-service
+          image: capacity-service-4282:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8081"
+            - name: Assignment__Number
+              value: "4282"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: capacity-service
+  namespace: scm-4282
+spec:
+  selector:
+    app: capacity-service
+  ports:
+    - name: grpc
+      port: 8081
+      targetPort: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  namespace: scm-4282
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: booking-service
+  template:
+    metadata:
+      labels:
+        app: booking-service
+    spec:
+      containers:
+        - name: booking-service
+          image: booking-service-4282:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: Assignment__Number
+              value: "4282"
+            - name: Grpc__CapacityServiceUrl
+              value: "http://capacity-service.scm-4282.svc.cluster.local:8081"
+            - name: Jwt__SigningKey
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4282-jwt-secret
+                  key: JWT_SIGNING_KEY
+            - name: Jwt__Issuer
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4282-jwt-secret
+                  key: JWT_ISSUER
+            - name: Jwt__Audience
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4282-jwt-secret
+                  key: JWT_AUDIENCE
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+  namespace: scm-4282
+spec:
+  selector:
+    app: booking-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

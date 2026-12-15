@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "TicketCapacity.Service": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASSIGNMENT_NUMBER": "4282"
+      },
+      "applicationUrl": "http://localhost:8081"
+    }
+  }
+}

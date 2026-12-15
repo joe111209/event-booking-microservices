@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "BookingManagement.Service": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASSIGNMENT_NUMBER": "4282",
+        "Grpc__CapacityServiceUrl": "http://localhost:8081"
+      },
+      "applicationUrl": "http://localhost:8080"
+    }
+  }
+}

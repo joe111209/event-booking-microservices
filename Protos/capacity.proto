@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+option csharp_namespace = "TicketCapacity.Grpc";
+
+package capacity.v1;
+
+service CapacityService {
+  rpc GetAvailability (GetAvailabilityRequest) returns (AvailabilityResponse);
+  rpc ReserveSeats (ReserveSeatsRequest) returns (CapacityMutationResponse);
+  rpc AdjustReservation (AdjustReservationRequest) returns (CapacityMutationResponse);
+  rpc ReleaseReservation (ReleaseReservationRequest) returns (CapacityMutationResponse);
+}
+
+message GetAvailabilityRequest {
+  string resource_id = 1;
+}
+
+message AvailabilityResponse {
+  string resource_id = 1;
+  int32 total_capacity = 2;
+  int32 available_capacity = 3;
+}
+
+message ReserveSeatsRequest {
+  string reservation_id = 1;
+  string resource_id = 2;
+  int32 seats = 3;
+}
+
+message AdjustReservationRequest {
+  string reservation_id = 1;
+  string resource_id = 2;
+  int32 new_seats = 3;
+}
+
+message ReleaseReservationRequest {
+  string release_id = 1;
+  string reservation_id = 2;
+  string resource_id = 3;
+}
+
+message CapacityMutationResponse {
+  bool success = 1;
+  string message = 2;
+  string resource_id = 3;
+  int32 remaining_capacity = 4;
+}

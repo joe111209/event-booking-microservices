@@ -1,0 +1,8 @@
+{
+  "Assignment": {
+    "Number": 4282,
+    "ProjectName": "Events",
+    "MaxSeatsPerBooking": 3,
+    "CapacityOffsets": [20, 25, 30]
+  }
+}
